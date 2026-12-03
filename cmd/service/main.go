@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/AbdullahNM/safeai-take-home/internal/service"
+	"github.com/AbdullahNM/reliable-service/internal/service"
 )
 
 type endpoint struct {

@@ -1,3 +1,3 @@
-module github.com/AbdullahNM/safeai-take-home
+module github.com/AbdullahNM/reliable-service
 
 go 1.25.0

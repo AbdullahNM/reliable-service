@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/AbdullahNM/safeai-take-home/internal/service"
+	"github.com/AbdullahNM/reliable-service/internal/service"
 )
 
 // Run the production lifecycle as a child process so the test can send a real

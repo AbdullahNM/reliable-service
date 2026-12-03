@@ -2,7 +2,7 @@
 
 A small Go service for practicing crash recovery, graceful shutdown, and rolling updates. Docker Compose runs it locally. Kubernetes is only needed for the rollout demo.
 
-**Hosted demo access is private. Please contact the repository owner directly to arrange access.** You can run the full service and its tests locally.
+Access to the planned hosted demo at `safeai-demo.merchantinfra.dev` is private. The hosting plan uses Terraform to manage Cloudflare DNS and Access. Contact the repository owner privately to request reviewer access. The steps below run the service on your own machine.
 
 ## Run locally
 
@@ -12,12 +12,17 @@ From the repository root, start the service with Docker Engine and Compose v2:
 docker compose up --build --detach --wait
 ```
 
-Open [the greeting](http://127.0.0.1:8080/api/v1/hello). The first request to a fresh instance returns `{"message":"Hello, world!","request_count":1,"version":"local"}`. Each refresh increases the counter. On Linux or WSL, `make up` runs the same startup with a 40-second readiness timeout.
+On Linux or WSL, `make up` runs the same startup and waits up to 40 seconds for the container health check. Once it is healthy, run the local greeting request.
+
+```sh
+curl -fsS http://127.0.0.1:8080/api/v1/hello
+```
+
+The first greeting on a fresh container returns `{"message":"Hello, world!","request_count":1,"version":"local"}`.
 
 ```sh
 curl -i http://127.0.0.1:8080/healthz
 curl -i http://127.0.0.1:8080/readyz
-curl -i http://127.0.0.1:8080/api/v1/hello
 curl http://127.0.0.1:9090/metrics
 ```
 
