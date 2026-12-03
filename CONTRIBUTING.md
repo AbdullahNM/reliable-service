@@ -10,7 +10,7 @@ The [CI workflow](.github/workflows/ci.yml) runs `verify` for pull requests targ
 
 ## Release and deployment
 
-To publish a release, an authorized maintainer pushes a new `vX.Y.Z` tag on a reviewed commit from `main`. CI reruns `verify` against that tag. On success, it publishes the Linux amd64 and arm64 binaries and `SHA256SUMS` on GitHub Releases.
+To publish a release, an authorized maintainer pushes a new `vX.Y.Z` tag on a reviewed commit from `main`. The `verify` job confirms the tagged commit is reachable from `main` before running the remaining checks. On success, CI publishes the Linux amd64 and arm64 binaries and `SHA256SUMS` on GitHub Releases.
 
 Download both binaries and `SHA256SUMS` into the same directory, then run `sha256sum -c SHA256SUMS`. Make the binary for your architecture executable with `chmod +x`. Set `VERSION` to the release tag when running it to display that version in the greeting.
 

@@ -30,6 +30,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
+      - name: Ensure the tag is reachable from main
+        if: github.ref_type == 'tag'
+        run: |
+          tag_commit=$(git rev-parse --verify "${GITHUB_REF}^{commit}")
+          main_commit=$(git rev-parse --verify 'refs/remotes/origin/main^{commit}')
+          git merge-base --is-ancestor "$tag_commit" "$main_commit" || {
+            status=$?
+            if (( status == 1 )); then
+              printf 'Release tag %s must point to a commit reachable from main.\n' "$GITHUB_REF_NAME" >&2
+            fi
+            exit "$status"
+          }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.11'
