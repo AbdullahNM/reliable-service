@@ -70,4 +70,6 @@ and (sum(increase(http_requests_total{job="safeai"}[5m])) >= 100)
 2. Inspect `docker compose ps` and `docker compose logs --tail=100`. Check the container restart count. On Kubernetes, check pod readiness, events, and the deployment rollout against the last known good version.
 3. If the release introduced failures, restore the previous verified image and check the greeting, readiness, and error rate. On Kubernetes use `kubectl rollout undo` on the demo deployment and wait for rollout completion.
 
-With more time, run a longer test with slow clients during repeated rollouts, measuring latency alongside errors.
+## What would change next
+
+Make rate limits adjustable during traffic. The [hot-reload plan](docs/hot-reload.md) moves rate and burst into a mounted ConfigMap and defines one private reload endpoint for manual use or a config-reloader sidecar. Today the process reads these settings at startup. The follow-up test would change the limit under load and check each replica’s behavior, latency, and restart count.
