@@ -2,6 +2,8 @@
 
 A small Go service for practicing crash recovery, graceful shutdown, and rolling updates. Docker Compose runs it locally. Kubernetes is only needed for the rollout demo.
 
+**Hosted demo access is private. Please contact the repository owner directly to arrange access.** You can run the full service and its tests locally.
+
 ## Run locally
 
 From the repository root, start the service with Docker Engine and Compose v2:
