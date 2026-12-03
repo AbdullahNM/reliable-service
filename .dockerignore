@@ -1,0 +1,8 @@
+*
+!go.mod
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!scripts/
+!scripts/crash-once.sh

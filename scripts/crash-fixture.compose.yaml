@@ -1,0 +1,8 @@
+services:
+  service:
+    build:
+      target: crash-fixture
+    environment:
+      VERSION: local
+    # Keep the one-shot marker in the container writable layer across restart.
+    read_only: false

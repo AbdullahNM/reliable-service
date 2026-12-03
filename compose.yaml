@@ -1,0 +1,23 @@
+services:
+  service:
+    build:
+      context: .
+      target: runtime
+    environment:
+      RATE_LIMIT_RPS: "${RATE_LIMIT_RPS:-10}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-20}"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8080}:8080"
+      - "127.0.0.1:${METRICS_HOST_PORT:-9090}:9090"
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/service", "healthcheck"]
+      interval: 2s
+      timeout: 2s
+      retries: 3

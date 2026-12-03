@@ -1,0 +1,61 @@
+# Reliable HTTP service
+
+A small Go service for practicing crash recovery, graceful shutdown, and rolling updates. Docker Compose runs it locally. Kubernetes is only needed for the rollout demo.
+
+## Run locally
+
+Use Linux or WSL with Bash, GNU Make, coreutils, curl, Docker Engine with BuildKit, and Docker Compose v2. The Go tests require Go 1.25+ and a C compiler for the race detector. The rollout also needs kind and kubectl.
+
+```sh
+make up
+curl -i http://127.0.0.1:8080/healthz
+curl -i http://127.0.0.1:8080/readyz
+curl -i http://127.0.0.1:8080/api/v1/hello
+curl http://127.0.0.1:9090/metrics
+```
+
+The greeting includes the running version and a counter scoped to that process. Each successful greeting increases the counter. A restart resets it. Two replicas can return different counts. The rate limiter also keeps its state per replica. Clients sharing a NAT address share an allowance, and clients reaching multiple replicas can receive an allowance on each.
+
+The default per-IP rate is **10 requests per second, burst 20**. Override with `RATE_LIMIT_RPS=5 RATE_LIMIT_BURST=10 make up`. A throttled request returns 429 with a whole-second `Retry-After`. The service uses the socket peer IP, so clients behind one proxy share its bucket. The limiter tracks up to 4,096 IPs, rejects new IPs at capacity, and periodically evicts buckets idle for five minutes. Liveness, readiness, and metrics are exempt.
+
+The application accepts up to 128 concurrent greeting and landing-page requests. On SIGTERM or SIGINT it marks itself unready, waits three seconds for endpoint updates, then gives in-flight work eight seconds to finish. Compose and Kubernetes both allow 15 seconds before termination. The metrics listener exports `http_requests_total{route,method,status}` and excludes probes and scrapes.
+
+## Reproduce the checks
+
+```sh
+make test
+make verify
+make kind-up
+make verify-rollout
+```
+
+Use `make down` to stop the local service and `make kind-down` to remove the demo cluster.
+
+The [OCI deployment runbook](docs/oci.md) covers transfer, private Compose startup, and rollback. The [Cloudflare controls](docs/cloudflare.md) describe the proposed reviewer access policy.
+
+## Local verification
+
+| Check | Observed result |
+| --- | --- |
+| Go 1.26.11 on Linux amd64 | Race tests and vet passed, including held requests completing on SIGTERM and forced closure at the deadline. |
+| Docker Engine 26.1.5 and Compose 2.26.1 in WSL | Healthy container. The greeting returned 200, a controlled burst returned 429 with Retry-After, and the private scrape counted both outcomes. |
+| Isolated crash fixture | Docker restart count went from 0 to 1. The service recovered in 5 seconds and the first greeting returned count 1. |
+| kind 0.33.0, Kubernetes 1.37.0, kubectl 1.37.3 | The v1 to v2 rollout served 23 requests through the ClusterIP in 6 seconds with zero failures. Fourteen hit v1 and nine hit v2. Both new replicas were Ready. |
+
+## Alert and triage
+
+Scrape the private metrics listener on each replica. The following PromQL expression alerts on an HTTP 5xx ratio above 1% with at least 100 requests in the last five minutes. Set the alert rule's `for` to `5m`. The traffic floor limits noise on a quiet service. Set the Prometheus scrape job name to `safeai` for these selectors.
+
+```promql
+(
+  sum(rate(http_requests_total{job="safeai",status=~"5.."}[5m]))
+  / sum(rate(http_requests_total{job="safeai"}[5m])) > 0.01
+)
+and (sum(increase(http_requests_total{job="safeai"}[5m])) >= 100)
+```
+
+1. Check readiness and liveness separately. A draining instance can be alive after it leaves the ready pool.
+2. Inspect `docker compose ps` and `docker compose logs --tail=100`. Check the container restart count. On Kubernetes, check pod readiness, events, and the deployment rollout against the last known good version.
+3. If the release introduced failures, restore the previous verified image and check the greeting, readiness, and error rate. On Kubernetes use `kubectl rollout undo` on the demo deployment and wait for rollout completion.
+
+With more time, run a longer test with slow clients during repeated rollouts, measuring latency alongside errors.

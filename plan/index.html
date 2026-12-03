@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Candidate review plan for the SafeAI Global SRE take-home.">
+  <title>SafeAI Global SRE take-home | Review plan</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --base: #f5f7fc;
+      --paper: #fff;
+      --ink: #181e35;
+      --muted: #49546d;
+      --line: #d2daeb;
+      --navy: #171f3d;
+      --indigo: #4243a4;
+      --violet: #e5e7ff;
+      --mint: #a9ebd4;
+      --sans: "Aptos", "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--base);
+      color: var(--ink);
+      font: 1rem/1.65 var(--sans);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.13; text-wrap: balance; }
+    h1 { font-size: clamp(2.65rem, 6.4vw, 5.25rem); letter-spacing: -.065em; }
+    h2 { font-size: clamp(1.75rem, 3.4vw, 2.7rem); letter-spacing: -.045em; }
+    h3 { font-size: 1.08rem; }
+    h2 + p, h3 + p { margin-top: .65rem; }
+    p { max-width: 68ch; }
+    a { color: var(--indigo); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--indigo); outline-offset: 4px; }
+    code { font: .9em var(--mono); overflow-wrap: anywhere; }
+    .shell { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 5vw, 3.5rem); }
+    .skip {
+      position: absolute;
+      inset: .75rem auto auto .75rem;
+      z-index: 2;
+      padding: .55rem .9rem;
+      background: var(--paper);
+      transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem 2rem;
+      padding-block: .9rem;
+    }
+    .brand { font-weight: 750; }
+    nav, .sources { display: flex; flex-wrap: wrap; gap: 0 1.15rem; }
+    nav a, .sources a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: clamp(1.5rem, 5vw, 4rem);
+      align-items: end;
+      padding: clamp(1.55rem, 5vw, 4rem);
+      color: var(--paper);
+      background: var(--navy);
+      border-radius: 1.25rem;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .23rem .72rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid #737d9b;
+      border-radius: 99px;
+      color: var(--mint);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    .status::before {
+      content: "";
+      inline-size: .5rem;
+      block-size: .5rem;
+      background: currentColor;
+      border-radius: 50%;
+    }
+    .hero p { margin-top: 1.15rem; color: #dce1f5; max-width: 43ch; }
+    .flow {
+      margin: 0;
+      padding: 1.25rem 1.4rem;
+      border: 1px solid #646f92;
+      border-radius: .8rem;
+    }
+    .flow figcaption { color: #e4e7fa; font-size: .93rem; font-weight: 700; }
+    .flow ol { margin: .65rem 0 0; padding: 0; list-style: none; }
+    .flow li {
+      position: relative;
+      display: grid;
+      grid-template-columns: .75rem 1fr;
+      align-items: baseline;
+      gap: .85rem;
+      padding-block: .4rem;
+      color: #dce1f5;
+      font-size: .92rem;
+    }
+    .flow li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      inset: 1.05rem auto -.75rem .32rem;
+      width: 1px;
+      background: #7a88b6;
+    }
+    .flow li::before {
+      content: "";
+      z-index: 1;
+      inline-size: .7rem;
+      block-size: .7rem;
+      background: var(--navy);
+      border: 2px solid var(--mint);
+      border-radius: 50%;
+    }
+    .flow strong { color: var(--paper); }
+
+    .review {
+      display: grid;
+      grid-template-columns: minmax(11rem, .64fr) 1fr;
+      gap: .8rem 1.7rem;
+      align-items: baseline;
+      margin-top: 1.25rem;
+      padding: 1.15rem clamp(1rem, 3vw, 1.75rem);
+      background: var(--violet);
+      border-radius: .7rem;
+    }
+    .review h2 { font-size: 1.18rem; letter-spacing: -.015em; }
+    .review p { margin: 0; }
+
+    main > section:not(:first-child) { margin-block: clamp(2.75rem, 6vw, 5rem); }
+    .intro { margin-bottom: 1.3rem; color: var(--muted); }
+    .scope {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    .scope article {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-block-start: .28rem solid var(--indigo);
+      border-radius: .55rem;
+      padding: clamp(1rem, 3vw, 1.55rem);
+    }
+    ul { margin: .7rem 0 0; padding-inline-start: 1.25rem; }
+    li + li { margin-top: .3rem; }
+    .scope p, .scope ul { color: var(--muted); }
+    .evidence { display: grid; }
+    .evidence article {
+      display: grid;
+      grid-template-columns: minmax(11rem, .45fr) 1fr;
+      gap: .55rem 1.5rem;
+      padding-block: 1.1rem;
+      border-top: 1px solid var(--line);
+    }
+    .evidence article:last-child { border-bottom: 1px solid var(--line); }
+    .evidence h3 { padding-top: .2rem; }
+    .evidence p { margin: 0; color: var(--muted); }
+    .routes {
+      margin-top: .9rem;
+      border: 1px solid var(--line);
+      padding: .7rem 1rem;
+      background: var(--paper);
+      border-radius: .55rem;
+    }
+    .routes strong { display: block; }
+    .routes p { color: var(--muted); max-width: 72ch; }
+    footer { border-top: 1px solid var(--line); padding-block: 1rem 1.5rem; }
+
+    @media (max-width: 46rem) {
+      .hero, .scope, .review, .evidence article { grid-template-columns: 1fr; }
+      .hero { align-items: start; }
+    }
+    @media print {
+      body { background: white; color: black; }
+      nav, .skip { display: none; }
+      .hero { background: white; border: 1px solid #999; }
+      .hero, .hero p, .status, .flow figcaption, .flow li, .flow strong { color: black; }
+      .scope article, .evidence article { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to plan</a>
+  <header class="shell masthead">
+    <span class="brand">SafeAI Global · SRE take-home</span>
+    <nav aria-label="Plan sections">
+      <a href="#scope">Scope</a>
+      <a href="#evidence">Verification</a>
+      <a href="#access">Access and release</a>
+    </nav>
+  </header>
+
+  <main class="shell" id="main">
+    <section aria-labelledby="title">
+      <div class="hero">
+        <div>
+          <span class="status">Local checks passed · OCI access pending</span>
+          <h1 id="title">Reliable HTTP service</h1>
+          <p>A small Go service with reproducible local checks for crash recovery, graceful termination, and rolling updates.</p>
+        </div>
+
+        <figure class="flow">
+          <figcaption>Planned graceful shutdown</figcaption>
+          <ol>
+            <li><span><strong>Receive a signal.</strong> Set readiness false.</span></li>
+            <li><span><strong>Drain requests.</strong> Keep liveness healthy while Kubernetes updates endpoints.</span></li>
+            <li><span><strong>Shut down.</strong> Finish in-flight work within the configured grace period.</span></li>
+          </ol>
+        </figure>
+      </div>
+
+      <aside class="review" aria-labelledby="review-heading">
+        <h2 id="review-heading">Applicant review</h2>
+        <p>The applicant approved the plan with internal Prometheus counters and basic per-IP rate limiting. The applicant personally reviews and can explain the code, describes actual Codex use, and submits the work.</p>
+      </aside>
+    </section>
+
+    <section id="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">What will be built</h2>
+      <p class="intro">The first milestone runs locally without cloud accounts or payment cards. The employer’s roughly one-hour estimate guides the effort.</p>
+      <div class="scope">
+        <article>
+          <h3>Employer core</h3>
+          <ul>
+            <li>A containerized HTTP service with a health endpoint and a functional endpoint.</li>
+            <li>One-command startup, automated crash recovery, and tests.</li>
+            <li>A short README.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Chosen engineering scope</h3>
+          <ul>
+            <li>Graceful shutdown and readiness draining. A concurrency-safe request counter resets on each replica restart.</li>
+            <li>A per-client token bucket with configurable rate and burst, bounded keys, idle eviction, and a cleanup worker that exits on shutdown.</li>
+            <li>After the Compose proof, demonstrate a two-replica kind rollout and document one alert with a triage runbook. Include startup commands, examples, limitations, and one future improvement in the README.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="routes">
+        <strong>Planned routes</strong>
+        <p><code>/</code> links to the service routes. <code>/healthz</code> indicates liveness, <code>/readyz</code> indicates traffic readiness, and <code>/api/v1/hello</code> provides a response with the replica-local counter. Probe routes are exempt from rate limiting.</p>
+        <p><code>GET /metrics</code> serves Prometheus text on an internal listener. The counter <code>http_requests_total{route,method,status}</code> counts each completed application request once, including throttled responses. Labels use known route names and methods, with a shared fallback for unmatched values. Probes and scrapes are excluded so routine monitoring does not dilute the error ratio. Each replica starts its counters at zero.</p>
+      </div>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">How we’ll verify it</h2>
+      <p class="intro">Verified locally. The race suite and vet passed. Docker restarted the crashed service once and it recovered in 5 seconds. During the kind rollout, 23 requests crossed the stable Service in 6 seconds with zero failures. Both v2 replicas became ready.</p>
+      <div class="evidence">
+        <article>
+          <h3>HTTP, state and rate limits</h3>
+          <p>Scrape metrics before and after a successful greeting and a throttled request. Verify that the corresponding 200 and 429 counters each rise by one, repeated scrapes leave them unchanged, and the public listener cannot serve metrics.</p>
+          <p>Run <code>make test</code> and <code>go test -race ./...</code>. Check endpoint responses, replica-local reset, and concurrent requests, burst, refill, eviction, and capacity. At capacity, plan to reject requests from new clients until space is available. Throttled requests return <code>429</code> with <code>Retry-After</code>. Apply bounded HTTP concurrency and read, header, write, and idle timeouts.</p>
+        </article>
+        <article>
+          <h3>Compose crash recovery</h3>
+          <p>Start with <code>make up</code>. Use a pinned multi-stage image with a non-root runtime, exec-form entrypoint, and a health probe. Run <code>make verify</code> to check endpoints and force a one-off, nonzero process exit after the restart policy has armed. Require an increased restart count and a working endpoint within a bounded wait. Keep the fixture local to verification.</p>
+        </article>
+        <article>
+          <h3>Graceful termination</h3>
+          <p>Handle SIGTERM and SIGINT with <code>signal.NotifyContext</code>. Test readiness turning false, liveness staying healthy, and an in-flight request completing. Use an independent <code>http.Server.Shutdown</code> timeout, wait for completion, and force close when it expires. Align Compose and Kubernetes grace periods with both the drain and shutdown windows.</p>
+        </article>
+        <article>
+          <h3>kind rolling update</h3>
+          <p>Run <code>make kind-up</code> and <code>make verify-rollout</code>. Use readiness and liveness probes, resource requests and limits, and a rolling update with zero unavailable replicas and one surge replica. Send bounded traffic below the rate limit through the stable Service during a locally loaded image update. Record the request count, failure count, duration, and new version. The check fails if any request fails.</p>
+        </article>
+        <article>
+          <h3>Alert and runbook</h3>
+          <p>Document a sustained HTTP 5xx ratio above 1% for five minutes with a minimum traffic threshold. Triage with probe results, logs, restart counts, rollout status, and rollback steps.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="access" aria-labelledby="access-heading">
+      <h2 id="access-heading">Access and release</h2>
+      <div class="evidence">
+        <article>
+          <h3>Local defaults</h3>
+          <p>Publish the Compose port on loopback and use a ClusterIP Service in kind. Use the socket IP for local client identity. Document per-replica limits and the effect of shared NAT addresses. Restrict metrics and diagnostic interfaces to internal access.</p>
+        </article>
+        <article>
+          <h3>Optional public HTTPS demo</h3>
+          <p>An ARM64 runtime image is ready. VM installation is pending private SSH access. Keep the origin private, expose only intended GET and HEAD routes, and keep dynamic responses uncached. Trust <code>CF-Connecting-IP</code> only through verified ingress with direct origin access closed. DNS, Tunnel, VM, firewall, WAF, and deployment changes require owner approval.</p>
+        </article>
+        <article>
+          <h3>Repository visibility</h3>
+          <p>Keep the repository private during review. At submission, publish the reviewed repository after checking for secrets, employer code, and chat history. The local proof is sufficient to submit while the optional HTTPS demo is pending.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <nav class="sources" aria-label="Source documents">
+      <a href="https://hiring.safeai.global/dashboard">SafeAI hiring dashboard</a>
+    </nav>
+  </footer>
+</body>
+</html>
