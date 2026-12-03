@@ -4,10 +4,15 @@ A small Go service for practicing crash recovery, graceful shutdown, and rolling
 
 ## Run locally
 
-Use Linux or WSL with Bash, GNU Make, coreutils, curl, Docker Engine with BuildKit, and Docker Compose v2. The Go tests require Go 1.25+ and a C compiler for the race detector. The rollout also needs kind and kubectl.
+From the repository root, start the service with Docker Engine and Compose v2:
 
 ```sh
-make up
+docker compose up --build --detach --wait
+```
+
+Open [the greeting](http://127.0.0.1:8080/api/v1/hello). The first request to a fresh instance returns `{"message":"Hello, world!","request_count":1,"version":"local"}`. Each refresh increases the counter. On Linux or WSL, `make up` runs the same startup with a 40-second readiness timeout.
+
+```sh
 curl -i http://127.0.0.1:8080/healthz
 curl -i http://127.0.0.1:8080/readyz
 curl -i http://127.0.0.1:8080/api/v1/hello
@@ -21,6 +26,10 @@ The default per-IP rate is **10 requests per second, burst 20**. Override with `
 The application accepts up to 128 concurrent greeting and landing-page requests. On SIGTERM or SIGINT it marks itself unready, waits three seconds for endpoint updates, then gives in-flight work eight seconds to finish. Compose and Kubernetes both allow 15 seconds before termination. The metrics listener exports `http_requests_total{route,method,status}` and excludes probes and scrapes.
 
 ## Reproduce the checks
+
+The verification scripts use Bash, Make, coreutils, and curl. The Go tests require Go 1.25+ and a C compiler for the race detector. The optional rollout also requires kind and kubectl.
+
+Start with [HTTP behavior and its tests](internal/service/http_test.go), then [the shutdown tests](cmd/service/shutdown_unix_test.go). One checks that a throttled greeting returns 429 and appears in the metrics. The other sends SIGTERM while a request is in flight and checks that the response finishes.
 
 ```sh
 make test
@@ -37,6 +46,7 @@ The [OCI deployment runbook](docs/oci.md) covers transfer, private Compose start
 
 | Check | Observed result |
 | --- | --- |
+| Fresh clone of the pushed branch | One-command Compose startup passed. Readiness returned 200 and the first greeting returned count 1. |
 | Go 1.26.11 on Linux amd64 | Race tests and vet passed, including held requests completing on SIGTERM and forced closure at the deadline. |
 | Docker Engine 26.1.5 and Compose 2.26.1 in WSL | Healthy container. The greeting returned 200, a controlled burst returned 429 with Retry-After, and the private scrape counted both outcomes. |
 | Isolated crash fixture | Docker restart count went from 0 to 1. The service recovered in 5 seconds and the first greeting returned count 1. |
