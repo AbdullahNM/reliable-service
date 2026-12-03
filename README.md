@@ -49,6 +49,8 @@ Use `make down` to stop the local service and `make kind-down` to remove the dem
 
 The [OCI deployment runbook](docs/oci.md) covers transfer, private Compose startup, and rollback. The [Cloudflare controls](docs/cloudflare.md) describe the proposed reviewer access policy.
 
+See [Contributing](CONTRIBUTING.md) for the issue and review process, required CI check, and GitHub release workflow.
+
 ## Local verification
 
 | Check | Observed result |
